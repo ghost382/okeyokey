@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Boutique Telegram</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Roboto', sans-serif;
+    background-color: #f4f4f9;
+    margin: 0;
+    padding: 0;
+  }
+  .container {
+    width: 90%;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  h1 { text-align: center; margin-bottom: 20px; }
+  .filters { text-align: center; margin-bottom: 20px; }
+  .filters button {
+    margin: 0 5px;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    background-color: #007bff;
+    color: white;
+  }
+  .filters button.active { background-color: #0056b3; }
+  .product {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding: 10px;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  }
+  .product img {
+    width: 100px;
+    height: auto;
+    border-radius: 5px;
+  }
+  .product-info {
+    flex-grow: 1;
+    margin-left: 15px;
+  }
+  .product button {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .product button:hover { background-color: #218838; }
+  .cart {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #ffc107;
+    padding: 15px;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  }
+  .cart:hover { background-color: #e0a800; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🛍️ Boutique Telegram</h1>
+
+  <!-- Filtres -->
+  <div class="filters">
+    <button class="active" onclick="filterCategory('all')">Tout</button>
+    <button onclick="filterCategory('T-shirts')">T-shirts</button>
+    <button onclick="filterCategory('Chaussures')">Chaussures</button>
+    <button onclick="filterCategory('Accessoires')">Accessoires</button>
+  </div>
+
+  <!-- Produits -->
+  <div id="product-list">
+    <div class="product" data-category="T-shirts">
+      <img src="https://example.com/tshirt1.jpg" alt="T-shirt 1">
+      <div class="product-info">
+        <p>T-shirt Noir - 15€</p>
+      </div>
+      <button onclick="addToCart('T-shirt Noir',15)">Ajouter</button>
+    </div>
+
+    <div class="product" data-category="T-shirts">
+      <img src="https://example.com/tshirt2.jpg" alt="T-shirt 2">
+      <div class="product-info">
+        <p>T-shirt Blanc - 15€</p>
+      </div>
+      <button onclick="addToCart('T-shirt Blanc',15)">Ajouter</button>
+    </div>
+
+    <div class="product" data-category="Chaussures">
+      <img src="https://example.com/shoes1.jpg" alt="Chaussure 1">
+      <div class="product-info">
+        <p>Chaussure Sport - 50€</p>
+      </div>
+      <button onclick="addToCart('Chaussure Sport',50)">Ajouter</button>
+    </div>
+
+    <div class="product" data-category="Accessoires">
+      <img src="https://example.com/headphones.jpg" alt="Casque">
+      <div class="product-info">
+        <p>Casque Audio - 30€</p>
+      </div>
+      <button onclick="addToCart('Casque Audio',30)">Ajouter</button>
+    </div>
+
+    <div class="product" data-category="Accessoires">
+      <img src="https://example.com/cap.jpg" alt="Casquette">
+      <div class="product-info">
+        <p>Casquette - 12€</p>
+      </div>
+      <button onclick="addToCart('Casquette',12)">Ajouter</button>
+    </div>
+  </div>
+
+  <!-- Panier -->
+  <div class="cart" onclick="checkout()">
+    🛒 Panier (<span id="cart-count">0</span>) - <span id="cart-total">0€</span>
+  </div>
+</div>
+
+<script>
+let cart = [];
+
+function addToCart(name, price) {
+  cart.push({name, price});
+  updateCartUI();
+  alert(name + " ajouté au panier !");
+}
+
+function updateCartUI() {
+  const count = cart.length;
+  const total = cart.reduce((sum, item) => sum + item.price, 0);
+  document.getElementById('cart-count').innerText = count;
+  document.getElementById('cart-total').innerText = total + "€";
+}
+
+function checkout() {
+  if(cart.length === 0){
+    alert("Ton panier est vide !");
+    return;
+  }
+  const products = cart.map(item => item.name).join(", ");
+  // Envoie la commande au bot Telegram
+  window.Telegram.WebApp.sendData(JSON.stringify(cart));
+  alert("Commande envoyée : " + products);
+  cart = [];
+  updateCartUI();
+}
+
+function filterCategory(category) {
+  const buttons = document.querySelectorAll('.filters button');
+  buttons.forEach(btn => btn.classList.remove('active'));
+
+  // Activer le bouton sélectionné
+  const selectedBtn = Array.from(buttons).find(btn => btn.textContent === category || category === 'all' && btn.textContent === 'Tout');
+  if(selectedBtn) selectedBtn.classList.add('active');
+
+  const products = document.querySelectorAll('.product');
+  products.forEach(p => {
+    if(category === 'all' || p.dataset.category === category) {
+      p.style.display = 'flex';
+    } else {
+      p.style.display = 'none';
+    }
+  });
+}
+</script>
+</body>
+</html>
